@@ -5,8 +5,9 @@ node_modules
 .env*
 !.env.example
 
-# uxlab exports
+# uxlab exports (but not the pgTAP tests)
 tests/
+!app/supabase/tests/
 
 # Dev access list (one email per line)
 app/dev-access.txt
