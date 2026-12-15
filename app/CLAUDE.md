@@ -18,7 +18,7 @@ This is a two-day workshop project. Speed and learning come first. We can move s
 
 ## Stack
 
-- SvelteKit (Svelte 5, runes), TypeScript, Tailwind CSS, pnpm. Node version from `.node-version`; use exactly that version.
+- SvelteKit (Svelte 5, runes), TypeScript, Tailwind CSS, pnpm. Node 22.17 or newer; the kit is tried on the version in `.node-version`.
 - Supabase, local only, run natively without Docker: `pnpm db:start` and `pnpm db:stop`. Stop the stack you started before the job ends.
 - Everything the project owns lives in its own schema. Schema changes only as migration files in `supabase/migrations`.
 - Sign-in with a one-time code by email. Access comes from an email in the access table.

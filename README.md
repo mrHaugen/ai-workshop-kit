@@ -8,24 +8,23 @@ Dere snakker med chatten, chatten skriver jobber i køen, og dere tester det som
 **Før du starter:** Maskinen trenger Node 22.17 eller nyere, pnpm, git, Claude Code og devtunnel. Sjekk Node med `node --version`. Oppsettet i steg 2 sjekker alt dette og skriver kommandoen for det som mangler.
 
 1. Lag din egen kopi: åpne malen på https://github.com/mrHaugen/ai-workshop-kit (privat; du må være lagt til), trykk «Use this template» og velg «Create a new repository».
-2. Klon kopien og gi prosjektet et navn (små bokstaver, sifre og bindestrek). Skriptet kjører også på en eldre `node`, og sier hva som mangler på maskinen, med kommandoen som fikser det. Kjør kommandoene, og kjør skriptet igjen til det sier «Nothing is missing». Commit så navnet, så det ikke blir med i køens første commit:
+2. Klon kopien og kjør oppsettet:
 
    ```
    git clone https://github.com/<bruker>/<repo>.git
    cd <repo>
-   node tools/setup.mjs <navn>
-   git commit -am "Navngi prosjektet"
+   node tools/setup.mjs
    ```
 
-3. Legg inn din egen e-post, og start alt med én kommando. Den starter databasen hvis den ikke kjører, og så appen:
+   Skriptet spør hva prosjektet skal hete, om e-posten din og om e-posten til makkeren din. Så installerer det, lagrer navnet i git og sier hva som mangler på maskinen, med kommandoen som fikser det. Kjør kommandoene, og kjør skriptet igjen til det sier «Ingenting mangler». Til slutt spør det om appen skal starte.
 
-   ```
-   echo "din@epost.no" >> app/dev-access.txt
-   pnpm start
-   ```
+3. Åpne http://localhost:5173, skriv e-posten din, og hent koden i terminalen der appen kjører.
 
-4. Åpne http://localhost:5173, skriv e-posten din, og hent koden i terminalen der `pnpm start` kjører.
-5. Ctrl+C stopper appen. Databasen går videre, så neste start går fort. `pnpm stop` stopper alt, for eksempel ved dagens slutt.
+Tre kommandoer, fra rotmappen:
+
+- `pnpm start` starter databasen hvis den ikke kjører, og så appen.
+- `pnpm tunnel` åpner appen for en tester (se «En test»).
+- `pnpm stop` stopper alt, for eksempel ved dagens slutt. Ctrl+C stopper bare appen; databasen går videre, så neste start går fort.
 
 ## Chatten
 
