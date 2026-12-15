@@ -1,7 +1,18 @@
 {
 	"name": "workshop-kit",
 	"private": true,
-	"description": "Runs the app's scripts from the root, so nobody needs cd app. Setup: node tools/setup.mjs.",
+	"description": "Runs the app's scripts from the root, so nobody needs cd app. Setup: node tools/setup.mjs. A new project without a repository first: npx github:mrHaugen/ai-workshop-kit.",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/mrHaugen/ai-workshop-kit.git"
+	},
+	"bin": {
+		"workshop-kit": "tools/create.mjs"
+	},
+	"files": [
+		"tools/create.mjs",
+		"tools/kit.mjs"
+	],
 	"scripts": {
 		"start": "node tools/installed.mjs && pnpm --dir app start",
 		"stop": "pnpm --dir app stop",

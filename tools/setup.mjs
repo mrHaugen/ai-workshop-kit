@@ -1,10 +1,15 @@
 // Makes a fresh copy of the workshop kit ready to work in. Run it from the root:
 //
-//   node tools/setup.mjs                      asks for the name and the emails,
-//                                             in a terminal
-//   node tools/setup.mjs <name> [--email a@b.no] [--email c@d.no] [--no-start]
-//                                             asks nothing, for jobs and scripts
+//   node tools/setup.mjs [name] [--email a@b.no] [--email c@d.no] [--no-start] [--fresh]
 //
+// In a terminal it asks what the arguments leave out: the name, the emails
+// (when app/dev-access.txt has none yet) and whether to start. Without a
+// terminal it asks nothing, for jobs and scripts, and then needs the name.
+//
+// 0. In a clone whose `origin` is the kit itself, it asks to disconnect from
+//    the kit: remove .git and start a new history with one commit, «Start fra
+//    ai-workshop-kit» (what tools/create.mjs does). --fresh does it without
+//    asking; without a terminal and without --fresh it changes nothing.
 // 1. Makes the name valid (lower case, æ/ø/å to ae/o/a, spaces and
 //    underscores to hyphens, other characters dropped, at most 35 characters)
 //    and sets it in app/src/lib/project.ts, app/supabase/config.toml
@@ -26,47 +31,27 @@ import { spawn, spawnSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
-import { createInterface } from "node:readline/promises";
 import { fileURLToPath } from "node:url";
+import {
+  askName,
+  FIRST_COMMIT,
+  freshHistory,
+  gitIdentity,
+  isKit,
+  looksLikeEmail,
+  parseArgs,
+  questions,
+  validName,
+} from "./kit.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const app = join(root, "app");
 
 const EXAMPLE = "node tools/setup.mjs matpakke";
 
-/** The name made valid: lower-case letters, digits and single hyphens, at most 35 characters. */
-function validName(raw) {
-  return raw
-    .toLowerCase()
-    .replace(/æ/g, "ae")
-    .replace(/ø/g, "o")
-    .replace(/å/g, "a")
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .replace(/[\s_]+/g, "-")
-    .replace(/[^a-z0-9-]/g, "")
-    .replace(/-+/g, "-")
-    .replace(/^-|-$/g, "")
-    .slice(0, 35)
-    .replace(/-$/, "");
-}
-
-const looksLikeEmail = (text) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text);
-
-// The arguments: the words before the options are the name, so an unquoted
-// name with spaces works too.
-const words = [];
-const emails = [];
-let noStart = false;
-const argv = process.argv.slice(2);
-for (let i = 0; i < argv.length; i++) {
-  const arg = argv[i];
-  if (arg === "--no-start") noStart = true;
-  else if (arg === "--email") emails.push(argv[++i] ?? "");
-  else if (arg.startsWith("--email="))
-    emails.push(arg.slice("--email=".length));
-  else words.push(arg);
-}
+const { words, emails, flags } = parseArgs(process.argv.slice(2));
+const noStart = flags.has("--no-start");
+const fresh = flags.has("--fresh");
 for (const email of emails) {
   if (!looksLikeEmail(email.trim())) {
     console.error(
@@ -76,61 +61,58 @@ for (const email of emails) {
   }
 }
 
-const asking = words.length === 0;
-if (asking && !process.stdin.isTTY) {
+const terminal = Boolean(process.stdin.isTTY);
+if (words.length === 0 && !terminal) {
   console.error(`Mangler prosjektnavn. Kjør: ${EXAMPLE}`);
   process.exit(1);
 }
 
-/** A question-asker on the terminal; close it before anything else uses the terminal. */
-function questions() {
-  const rl = createInterface({ input: process.stdin, output: process.stdout });
-  // Ctrl+C during a question stops the setup.
-  rl.on("SIGINT", () => {
-    console.log("");
-    process.exit(130);
-  });
-  // So does the end of the input (Ctrl+D), which would otherwise leave a question open.
-  let closing = false;
-  rl.on("close", () => {
-    if (closing) return;
-    console.log("");
-    process.exit(1);
-  });
-  return {
-    /** Asks until `accept` returns a value; `accept` returns undefined to ask again. */
-    async ask(question, accept) {
-      for (;;) {
-        const answer = await rl.question(`${question} `);
-        const value = accept(answer.trim());
-        if (value !== undefined) return value;
-      }
-    },
-    close() {
-      closing = true;
-      rl.close();
-    },
-  };
-}
+/** Missing things, each with the command that fixes it; printed in step 5. */
+const missing = [];
 
-const q = asking ? questions() : undefined;
+const q = terminal ? questions() : undefined;
+
+// 0. A clone of the kit itself gets a history of its own.
+
+const origin = spawnSync("git", ["remote", "get-url", "origin"], {
+  cwd: root,
+  encoding: "utf8",
+}).stdout?.trim();
+if (isKit(origin)) {
+  const disconnect =
+    fresh ||
+    (q !== undefined &&
+      (await q.ask(
+        "Dette er en klone av malen. Koble fra malen og starte med ren historikk? (J/n)",
+        (answer) => {
+          if (/^(j|ja|y|yes)?$/i.test(answer)) return true;
+          if (/^(n|nei|no)$/i.test(answer)) return false;
+          return undefined;
+        },
+      )));
+  if (disconnect) {
+    const identity = gitIdentity(root);
+    const failed = identity ? undefined : freshHistory(root);
+    if (identity) missing.push(["Navn og e-post i git", identity]);
+    else if (failed)
+      missing.push([
+        `Fikk ikke startet en ny historikk i git (${failed})`,
+        `git init -b main && git add -A && git commit -m "${FIRST_COMMIT}"`,
+      ]);
+    else
+      console.log(
+        `  Koblet fra malen. Ny historikk med én commit: «${FIRST_COMMIT}».`,
+      );
+  }
+} else if (fresh) {
+  console.log("Dette er ikke en klone av malen, så --fresh endrer ingenting.");
+}
 
 // 1. The name.
 
 let name;
-if (asking) {
-  name = await q.ask("Hva skal prosjektet hete?", (answer) => {
-    const valid = validName(answer);
-    if (valid) {
-      console.log(`  Navnet blir ${valid}.`);
-      return valid;
-    }
-    if (answer)
-      console.log(
-        "  Navnet trenger minst én bokstav eller ett siffer, for eksempel matpakke.",
-      );
-    return undefined;
-  });
+if (words.length === 0) {
+  name = await askName(q);
 } else {
   const raw = words.join(" ");
   name = validName(raw);
@@ -147,9 +129,22 @@ if (asking) {
   );
 }
 
-// 2. The emails.
+// 2. The emails, asked only when none are given and none are listed yet.
 
-if (asking && emails.length === 0) {
+const accessFile = join(app, "dev-access.txt");
+
+/** The emails in app/dev-access.txt, lower case. */
+function listed() {
+  if (!existsSync(accessFile)) return new Set();
+  return new Set(
+    readFileSync(accessFile, "utf8")
+      .split("\n")
+      .map((line) => line.replace(/#.*/, "").trim().toLowerCase())
+      .filter(Boolean),
+  );
+}
+
+if (q && emails.length === 0 && listed().size === 0) {
   emails.push(
     await q.ask("Hva er e-posten din?", (answer) => {
       if (looksLikeEmail(answer)) return answer;
@@ -195,25 +190,19 @@ setIn("package.json", /^(\t"name": )"[^"]*"/m, `$1"${name}"`);
 
 /** Adds the emails to app/dev-access.txt (ignored by git); returns the ones that were new. */
 function addAccess(list) {
-  const path = join(app, "dev-access.txt");
-  const text = existsSync(path)
-    ? readFileSync(path, "utf8")
+  const text = existsSync(accessFile)
+    ? readFileSync(accessFile, "utf8")
     : "# Én e-post per linje. # starter en kommentar.\n";
-  const known = new Set(
-    text
-      .split("\n")
-      .map((line) => line.replace(/#.*/, "").trim().toLowerCase())
-      .filter(Boolean),
-  );
+  const known = listed();
   const added = [];
   for (const email of list.map((e) => e.trim().toLowerCase())) {
     if (known.has(email)) continue;
     known.add(email);
     added.push(email);
   }
-  if (added.length || !existsSync(path)) {
+  if (added.length || !existsSync(accessFile)) {
     const base = text === "" || text.endsWith("\n") ? text : `${text}\n`;
-    writeFileSync(path, base + added.map((email) => `${email}\n`).join(""));
+    writeFileSync(accessFile, base + added.map((email) => `${email}\n`).join(""));
   }
   return added;
 }
@@ -237,8 +226,6 @@ function run(command, args, options = {}) {
     err: result.stderr ?? "",
   };
 }
-
-const missing = [];
 
 // The floor is SvelteKit's own; app/.node-version is the major the kit is tried on.
 const floor = [22, 17];
@@ -356,7 +343,7 @@ if (missing.length) {
 
 const canStart = installed;
 let start = canStart && !noStart;
-if (start && asking) {
+if (start && terminal) {
   const q = questions();
   start = await q.ask("\nStarte appen nå? (J/n)", (answer) => {
     if (/^(j|ja|y|yes)?$/i.test(answer)) return true;
