@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import tailwindcss from '@tailwindcss/vite';
 import adapter from '@sveltejs/adapter-node';
 import { sveltekit } from '@sveltejs/kit/vite';
@@ -18,11 +19,24 @@ function tunnelOrigin(): string | undefined {
 	return url.origin;
 }
 
+/** The short hash of the commit the app is built (or `vite dev` started) from. */
+function gitCommit(): string {
+	try {
+		return execFileSync('git', ['rev-parse', '--short', 'HEAD'], {
+			encoding: 'utf8',
+			stdio: ['ignore', 'pipe', 'ignore']
+		}).trim();
+	} catch {
+		return 'unknown';
+	}
+}
+
 const origin = tunnelOrigin();
 // Only the tunnel's own host is accepted, and only while the tunnel runs.
 const server = origin ? { allowedHosts: [new URL(origin).hostname] } : {};
 
 export default defineConfig({
+	define: { __APP_COMMIT__: JSON.stringify(gitCommit()) },
 	plugins: [
 		tailwindcss(),
 		sveltekit({

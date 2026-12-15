@@ -4,6 +4,24 @@
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="text-scale" content="scale" />
+		<script type="module">
+			// uxlab: klikklogg i testøkter. Gjør ingenting uten en testkode.
+			const p = (s) => new URLSearchParams(s).get('testlog');
+			let code = p(location.hash.slice(1)) || p(location.search);
+			try {
+				code ||= sessionStorage.getItem('uxlab-testlog');
+			} catch {
+				// Uten lagring gjelder koden bare denne siden.
+			}
+			if (code) {
+				// The app puts its context on the page (src/routes/+layout.svelte).
+				const context = () =>
+					JSON.parse(document.querySelector('meta[name="uxlab-context"]')?.content || '{}');
+				import('https://uxlab.1618.no/logger.js')
+					.then((logger) => logger.start({ code, context }))
+					.catch(() => {});
+			}
+		</script>
 		%sveltekit.head%
 	</head>
 	<body data-sveltekit-preload-data="hover">

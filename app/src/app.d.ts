@@ -3,6 +3,9 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 declare global {
+	/** Short hash of the git commit, written in by vite.config.ts at build or dev start. */
+	const __APP_COMMIT__: string;
+
 	namespace App {
 		// interface Error {}
 		interface Locals {
