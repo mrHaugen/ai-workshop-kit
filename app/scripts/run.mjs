@@ -11,6 +11,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync
 import { connect } from 'node:net';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { requireDocker, supabase } from './db.mjs';
 
 export const appDir = join(dirname(fileURLToPath(import.meta.url)), '..');
 const runDir = join(appDir, '.run');
@@ -142,19 +143,14 @@ function clearRun(port) {
 	}
 }
 
-const supabaseEnv = { ...process.env, SUPABASE_EXPERIMENTAL_STACK: '1' };
-
 /**
  * Whether this project's local Supabase runs. Its status has the API address
  * only while it runs, and it is about this folder's stack only. The status
  * holds the local keys, so nothing of it is printed.
  */
 export function supabaseRunning() {
-	const status = spawnSync(
-		isWindows ? 'supabase status --output-format json' : 'supabase',
-		isWindows ? [] : ['status', '--output-format', 'json'],
-		{ encoding: 'utf8', env: supabaseEnv, cwd: appDir, shell: isWindows }
-	);
+	const [command, args, options] = supabase(['status', '--output-format', 'json']);
+	const status = spawnSync(command, args, { ...options, encoding: 'utf8' });
 	try {
 		return Boolean(JSON.parse(status.stdout).env?.API_URL);
 	} catch {
@@ -182,6 +178,8 @@ export async function ensureSupabase() {
 		);
 		process.exit(1);
 	}
+	// On a Mac with Intel the database runs in Docker, which must answer first.
+	requireDocker();
 	// The CLI's own output (its tables, the local keys, its "new version"
 	// notice) is shown only when the start fails. `pnpm db:start` shows all of it.
 	console.log('Starter databasen …');
