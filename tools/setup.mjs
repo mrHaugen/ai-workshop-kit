@@ -7,8 +7,9 @@
 //    app/package.json (name).
 // 2. Runs `pnpm install` in app/.
 // 3. Prints what is missing on this machine, each with the command to fix it:
-//    Node at the version in app/.node-version, pnpm, devtunnel (installed and
-//    logged in) and Claude Code. When nothing is missing and the name is not
+//    Node 22.17 or newer, pnpm, devtunnel (installed and logged in) and Claude
+//    Code. A Node that is new enough but not the major in app/.node-version
+//    (the one the kit is tried on) gets one line saying so, and the install goes on. When nothing is missing and the name is not
 //    committed yet, it prints the command that commits it.
 //
 // It can be run again without harm: a name that is already set is left as it is.
@@ -66,17 +67,22 @@ function run(command, args, options = {}) {
 
 const missing = [];
 
+// The floor is SvelteKit's own; app/.node-version is the major the kit is tried on.
+const floor = [22, 17];
 const wanted = readFileSync(join(app, '.node-version'), 'utf8').trim();
 const current = process.versions.node;
-const nodeOk = current === wanted || current.startsWith(`${wanted}.`);
+const [major, minor] = current.split('.').map(Number);
+const nodeOk = major > floor[0] || (major === floor[0] && minor >= floor[1]);
 if (!nodeOk) {
 	const nvm = existsSync(join(homedir(), '.nvm', 'nvm.sh'));
 	missing.push([
-		`Node ${wanted} (this is Node ${current})`,
+		`Node ${floor.join('.')} or newer (this is Node ${current}; ${wanted} is recommended)`,
 		nvm
 			? `nvm install ${wanted} && nvm use ${wanted} && nvm alias default ${wanted}`
 			: `curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash && source ~/.nvm/nvm.sh && nvm install ${wanted} && nvm use ${wanted} && nvm alias default ${wanted}`
 	]);
+} else if (major !== Number(wanted.split('.')[0])) {
+	console.log(`The kit is tried on Node ${wanted}; this is Node ${current}, which should work.`);
 }
 
 const pnpmOk = run('pnpm', ['-v']).ok;
@@ -96,7 +102,7 @@ if (!run('claude', ['--version']).ok) {
 	missing.push(['Claude Code (claude)', 'curl -fsSL https://claude.ai/install.sh | bash']);
 }
 
-// 3. Install, when Node and pnpm are right (engineStrict makes pnpm refuse another Node).
+// 3. Install, when Node and pnpm are right (engineStrict makes pnpm refuse a Node below 22.17).
 
 if (nodeOk && pnpmOk) {
 	console.log('\nRunning pnpm install in app/ …');

@@ -5,7 +5,7 @@ Dere snakker med chatten, chatten skriver jobber i køen, og dere tester det som
 
 ## Start
 
-**Før du starter:** Maskinen trenger Node 26, pnpm, git, Claude Code og devtunnel. Sjekk Node med `node --version`. Oppsettet i steg 2 sjekker alt dette og skriver kommandoen for det som mangler.
+**Før du starter:** Maskinen trenger Node 22.17 eller nyere, pnpm, git, Claude Code og devtunnel. Sjekk Node med `node --version`. Oppsettet i steg 2 sjekker alt dette og skriver kommandoen for det som mangler.
 
 1. Lag din egen kopi: åpne malen på https://github.com/mrHaugen/ai-workshop-kit (privat; du må være lagt til), trykk «Use this template» og velg «Create a new repository».
 2. Klon kopien og gi prosjektet et navn (små bokstaver, sifre og bindestrek). Skriptet kjører også på en eldre `node`, og sier hva som mangler på maskinen, med kommandoen som fikser det. Kjør kommandoene, og kjør skriptet igjen til det sier «Nothing is missing». Commit så navnet, så det ikke blir med i køens første commit:

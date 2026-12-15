@@ -83,14 +83,27 @@ drop_lock() {
 trap 'drop_lock; rm -f "$PID"' EXIT
 
 # The right node: a bash script does not load nvm by itself, and then an old
-# node in /usr/local/bin wins. The version is read from the repo's .node-version.
+# node in /usr/local/bin wins. The version in the repo's .node-version is used
+# when nvm has it; otherwise the node in PATH, if it is 22.17 or newer.
 export NVM_DIR="$HOME/.nvm"
 if [ -s "$NVM_DIR/nvm.sh" ] && [ -f "$REPO/.node-version" ]; then
 	set +u # nvm does not tolerate "set -u"
 	. "$NVM_DIR/nvm.sh"
-	nvm use "$(cat "$REPO/.node-version")" >/dev/null || { say "nvm could not find node $(cat "$REPO/.node-version"). Exiting."; exit 1; }
+	nvm use "$(cat "$REPO/.node-version")" >/dev/null 2>&1 || say "nvm has no node $(cat "$REPO/.node-version"). Trying the node in PATH."
 	set -u
 fi
+node_ok() {
+	command -v node >/dev/null 2>&1 || return 1
+	local v major minor
+	v="$(node -v 2>/dev/null)"
+	v="${v#v}"
+	major="${v%%.*}"
+	minor="${v#*.}"
+	minor="${minor%%.*}"
+	case "$major$minor" in '' | *[!0-9]*) return 1 ;; esac
+	[ "$major" -gt 22 ] || { [ "$major" -eq 22 ] && [ "$minor" -ge 17 ]; }
+}
+node_ok || { say "Found no node 22.17 or newer (PATH has: $(node -v 2>/dev/null || echo none)). Exiting."; exit 1; }
 
 # The shell Claude Code opens for its commands reads the profile again and can
 # put an older node in /usr/local/bin first (seen in moppi jobs 36, 39, 40, 41).
