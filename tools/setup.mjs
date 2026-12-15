@@ -8,7 +8,8 @@
 // 2. Runs `pnpm install` in app/.
 // 3. Prints what is missing on this machine, each with the command to fix it:
 //    Node at the version in app/.node-version, pnpm, devtunnel (installed and
-//    logged in) and Claude Code.
+//    logged in) and Claude Code. When nothing is missing and the name is not
+//    committed yet, it prints the command that commits it.
 //
 // It can be run again without harm: a name that is already set is left as it is.
 
@@ -105,8 +106,14 @@ if (nodeOk && pnpmOk) {
 	console.log('\nSkipped pnpm install in app/: fix Node and pnpm first, then run this again.');
 }
 
+// The name is three changed files. Committed now, it does not end up in the
+// first commit a job makes.
+const named = ['app/src/lib/project.ts', 'app/supabase/config.toml', 'app/package.json'];
+const uncommitted = run('git', ['status', '--porcelain', '--', ...named], { cwd: root }).out.trim();
+
 console.log('');
 if (missing.length === 0) {
+	if (uncommitted) console.log(`Commit the name: git commit -am "Navngi prosjektet"`);
 	console.log('Nothing is missing. Next: pnpm db:start, then pnpm dev.');
 } else {
 	console.log('Missing on this machine. Run each command, then run this again:');

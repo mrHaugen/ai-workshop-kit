@@ -1,0 +1,3 @@
+-- Test data for the local database. It runs after the migrations when the
+-- local database is made: the first `pnpm db:start` and every `pnpm db:reset`.
+-- Empty until a job adds test data. Tests run on test data only (CLAUDE.md).

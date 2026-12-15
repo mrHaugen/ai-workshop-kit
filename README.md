@@ -5,13 +5,21 @@ Dere snakker med chatten, chatten skriver jobber i køen, og dere tester det som
 
 ## Start
 
-1. Lag din egen kopi: åpne malen på https://github.com/mrHaugen/ai-workshop-kit (privat; Brage legger til deltakerne), trykk «Use this template» og velg «Create a new repository».
-2. Klon kopien og gi prosjektet et navn (små bokstaver, sifre og bindestrek). Skriptet sier hva som mangler på maskinen, med kommandoen som fikser det:
+Node må være installert først, i versjonen som står i `app/.node-version`. Sjekk med:
+
+```
+node --version
+cat app/.node-version
+```
+
+1. Lag din egen kopi: åpne malen på https://github.com/mrHaugen/ai-workshop-kit (privat; du må være lagt til), trykk «Use this template» og velg «Create a new repository».
+2. Klon kopien og gi prosjektet et navn (små bokstaver, sifre og bindestrek). Skriptet kjører også på en eldre `node`, og sier hva som mangler på maskinen, med kommandoen som fikser det. Kjør kommandoene, og kjør skriptet igjen til det sier «Nothing is missing». Commit så navnet, så det ikke blir med i køens første commit:
 
    ```
    git clone https://github.com/<bruker>/<repo>.git
    cd <repo>
    node tools/setup.mjs <navn>
+   git commit -am "Navngi prosjektet"
    ```
 
 3. Legg inn din egen e-post, start databasen og appen:
@@ -23,6 +31,7 @@ Dere snakker med chatten, chatten skriver jobber i køen, og dere tester det som
    ```
 
 4. Åpne http://localhost:5173, skriv e-posten din, og hent koden i terminalen der `pnpm dev` kjører.
+5. Stopp appen med Ctrl+C. Databasen går til dere stopper den med `pnpm db:stop`, for eksempel ved dagens slutt.
 
 ## Chatten
 
@@ -55,12 +64,12 @@ cp queue/drafts/00-test.md queue/pending/
 
 ## En runde
 
-Første jobb er en klikkbar skisse med funnet data, og første test er av den skissen (`playbook/build.md`).
+Første jobb er en klikkbar prototype med funnet data, og første test er av den prototypen (`playbook/build.md`).
 
 ## En test
 
 1. Chatten hjelper dere med oppgavene og testerbrevet. Testerens e-post står i `app/dev-access.txt`.
-2. Køen er tom. Kjør `pnpm db:start` og `pnpm tunnel`, og lag testen i uxlab med tunneladressen.
+2. Køen er tom, og `pnpm dev` er stoppet (tunnelen starter sin egen app på samme port). Kjør `pnpm db:start` og `pnpm tunnel`, og lag testen i uxlab med adressen i rammen. Første gang testeren åpner tunneladressen, viser Microsoft en advarselsside; trykk «Continue». Koden testeren ber om, står i terminalen der `pnpm tunnel` kjører. Stopp tunnelen med Ctrl+C etter testen.
 3. Én leder testen. De andre observerer i stillhet, etter `playbook/observator.md`.
 4. Testen tar under 20 minutter. Etterpå skriver alle sine tre alvorligste problemer før noen snakker.
 5. Last ned eksporten fra uxlab til `tests/`. Chatten skriver funnene til `app/docs/tests/`.

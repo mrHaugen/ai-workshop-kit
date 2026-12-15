@@ -17,6 +17,7 @@
 
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { connect } from 'node:net';
 
 const prod = process.argv.includes('--prod');
 const port = prod ? 4174 : 5173;
@@ -55,6 +56,26 @@ try {
 }
 if (!running) {
 	console.error('Local Supabase is not running. Start it with: pnpm db:start');
+	process.exit(1);
+}
+
+// The app here takes the port itself. Something already on it (usually `pnpm
+// dev` in another terminal) would make vite stop after the address is printed.
+/** Whether something accepts connections on the port, on IPv4 or IPv6 localhost. */
+function listening(host) {
+	return new Promise((resolve) => {
+		const socket = connect({ host, port });
+		socket.once('connect', () => {
+			socket.destroy();
+			resolve(true);
+		});
+		socket.once('error', () => resolve(false));
+	});
+}
+if ((await listening('127.0.0.1')) || (await listening('::1'))) {
+	console.error(
+		`Something already runs on port ${port}, most likely \`pnpm dev\`. Stop it with Ctrl+C in its terminal, then run this again.`
+	);
 	process.exit(1);
 }
 
