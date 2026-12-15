@@ -7,8 +7,21 @@ Dere snakker med chatten, chatten skriver jobber i køen, og dere tester det som
 
 **Før du starter:** Maskinen trenger Node 22.17 eller nyere, pnpm, git, Claude Code og devtunnel. Sjekk Node med `node --version`. Oppsettet i steg 2 sjekker alt dette og skriver kommandoen for det som mangler.
 
-1. Lag din egen kopi: åpne malen på https://github.com/mrHaugen/ai-workshop-kit (privat; du må være lagt til), trykk «Use this template» og velg «Create a new repository».
-2. Klon kopien og kjør oppsettet:
+Kitet ligger i et privat repo, https://github.com/mrHaugen/ai-workshop-kit. Du må være lagt til, og git på maskinen din må kunne hente det med kontoen din. Det er to veier inn:
+
+- **Med npx** får dere et lokalt prosjekt, uten et GitHub-repo ennå.
+- **Med malen** får dere et eget repo på GitHub fra start.
+
+1. Lag prosjektet, på én av de to måtene.
+
+   Med npx, fra mappen prosjektet skal ligge i (svar `y` hvis npx spør om å installere):
+
+   ```
+   npx github:mrHaugen/ai-workshop-kit
+   cd <navn>
+   ```
+
+   Eller med malen: åpne https://github.com/mrHaugen/ai-workshop-kit, trykk «Use this template», velg «Create a new repository», og klon kopien:
 
    ```
    git clone https://github.com/<bruker>/<repo>.git
@@ -16,7 +29,7 @@ Dere snakker med chatten, chatten skriver jobber i køen, og dere tester det som
    node tools/setup.mjs
    ```
 
-   Skriptet spør hva prosjektet skal hete, om e-posten din og om e-posten til makkeren din. Så installerer det, lagrer navnet i git og sier hva som mangler på maskinen, med kommandoen som fikser det. Kjør kommandoene, og kjør skriptet igjen til det sier «Ingenting mangler». Til slutt spør det om appen skal starte.
+2. Oppsettet spør hva prosjektet skal hete, om e-posten din og om e-posten til makkeren din. Så installerer det, lagrer navnet i git og sier hva som mangler på maskinen, med kommandoen som fikser det. Kjør kommandoene, og kjør `node tools/setup.mjs` igjen i prosjektmappen til det sier «Ingenting mangler». Til slutt spør det om appen skal starte.
 
 3. Åpne http://localhost:5173, skriv e-posten din, og hent koden i terminalen der appen kjører.
 
@@ -26,9 +39,11 @@ Tre kommandoer, fra rotmappen:
 - `pnpm tunnel` åpner appen for en tester (se «En test»).
 - `pnpm stop` stopper alt, for eksempel ved dagens slutt. Ctrl+C stopper bare appen; databasen går videre, så neste start går fort.
 
+Laget dere prosjektet med npx og vil ha det på GitHub senere: lag et tomt repo på GitHub, og kjør `git remote add origin https://github.com/<bruker>/<repo>.git && git push -u origin main`.
+
 ## Chatten
 
-Lag et prosjekt i Claude-appen på Macen, og koble til mappen dere klonet. Kopier instruksjonene og lim dem inn i prosjektets instruksjoner:
+Lag et prosjekt i Claude-appen på Macen, og koble til prosjektmappen. Kopier instruksjonene og lim dem inn i prosjektets instruksjoner:
 
 ```
 pbcopy < playbook/chat.md
