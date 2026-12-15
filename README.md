@@ -5,7 +5,7 @@ Dere snakker med chatten, chatten skriver jobber i køen, og dere tester det som
 
 ## Start
 
-1. Lag din egen kopi: åpne malen på GitHub, trykk «Use this template» og «Create a new repository».
+1. Lag din egen kopi: åpne malen på https://github.com/mrHaugen/ai-workshop-kit (privat; Brage legger til deltakerne), trykk «Use this template» og velg «Create a new repository».
 2. Klon kopien og gi prosjektet et navn (små bokstaver, sifre og bindestrek). Skriptet sier hva som mangler på maskinen, med kommandoen som fikser det:
 
    ```
@@ -52,6 +52,10 @@ cp queue/drafts/00-test.md queue/pending/
 - **Runde**: alt mellom to tester, som regel flere jobber.
 - **Test**: én test i uxlab med én tester.
 - **Funn**: én observasjon fra en test.
+
+## En runde
+
+Første jobb er en klikkbar skisse med funnet data, og første test er av den skissen (`playbook/build.md`).
 
 ## En test
 
