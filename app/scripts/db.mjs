@@ -83,6 +83,21 @@ export function supabase(args) {
 	return isWindows ? [`"${binary}" ${args.join(' ')}`, [], options] : [binary, args, options];
 }
 
+/**
+ * The local stacks the CLI knows, from `supabase stack list`: each with `id`,
+ * `project_root` (the folder with its supabase/ folder) and `owner`, which is
+ * 'reachable' while the stack runs. Empty when the list cannot be read.
+ */
+export function stackList() {
+	const [command, args, options] = supabase(['stack', 'list', '--output-format', 'json']);
+	const result = spawnSync(command, args, { ...options, encoding: 'utf8' });
+	try {
+		return JSON.parse(result.stdout).stacks ?? [];
+	} catch {
+		return [];
+	}
+}
+
 const commands = {
 	start: () => ['start', '--runtime', runtime()],
 	stop: () => ['stop'],

@@ -9,11 +9,13 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { connect } from 'node:net';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { requireDocker, supabase } from './db.mjs';
+import { requireDocker, stackList, supabase } from './db.mjs';
 
 export const appDir = join(dirname(fileURLToPath(import.meta.url)), '..');
+/** The project's root folder, where `pnpm start` and `pnpm tunnel` run. */
+export const projectRoot = join(appDir, '..');
 const runDir = join(appDir, '.run');
 const isWindows = process.platform === 'win32';
 
@@ -36,9 +38,12 @@ export async function listening(port) {
 	return (await on('127.0.0.1')) || (await on('::1'));
 }
 
-/** The port's message when something this repo did not start holds it. */
-export function portTaken(port) {
-	return `Port ${port} er opptatt av et program som ikke ble startet med pnpm start eller pnpm tunnel (kanskje pnpm dev i en annen terminal). Stopp det, og kjør kommandoen igjen.`;
+/**
+ * The app port's message when something this repo did not start holds it.
+ * `command` is the one the person ran (`pnpm start`, `pnpm tunnel`).
+ */
+export function portTaken(port, command) {
+	return `Port ${port} er opptatt av et program som ikke ble startet med pnpm start eller pnpm tunnel her (kanskje pnpm dev, eller appen i et annet prosjekt). Stopp det, og start dette prosjektet:\n\n  cd ${shellPath(projectRoot)} && ${command}`;
 }
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -158,25 +163,99 @@ export function supabaseRunning() {
 	}
 }
 
-/** The API port from supabase/config.toml, to tell another project's stack from none. */
-function supabaseApiPort() {
+/** The stack's ports from supabase/config.toml: the API and the database. */
+function supabasePorts() {
 	const config = readFileSync(join(appDir, 'supabase', 'config.toml'), 'utf8');
-	const api = config.split(/^\[/m).find((section) => section.startsWith('api]'));
-	return Number(api?.match(/^port\s*=\s*(\d+)/m)?.[1] ?? 54321);
+	const sections = config.split(/^\[/m);
+	const port = (name, fallback) => {
+		const section = sections.find((part) => part.startsWith(`${name}]`));
+		return Number(section?.match(/^port\s*=\s*(\d+)/m)?.[1] ?? fallback);
+	};
+	return [port('api', 54321), port('db', 54322)];
 }
 
-/** Starts local Supabase unless it runs; exits with one line if it cannot. */
-export async function ensureSupabase() {
+/** A path as it can be pasted into a shell. */
+const shellPath = (path) => (/^[\w./~-]+$/.test(path) ? path : `'${path.replace(/'/g, `'\\''`)}'`);
+
+/** The process listening on the port, from lsof: its id and name. */
+function listener(port) {
+	const lsof = spawnSync('lsof', ['-nP', `-iTCP:${port}`, '-sTCP:LISTEN', '-Fpc'], {
+		encoding: 'utf8'
+	});
+	if (lsof.status !== 0) return undefined;
+	const pid = Number(lsof.stdout.match(/^p(\d+)/m)?.[1]);
+	const name = lsof.stdout.match(/^c(.+)$/m)?.[1];
+	return pid ? { pid, name } : undefined;
+}
+
+/**
+ * The other local stack that holds the port: the one whose id is in the
+ * command line of the process on the port, or else the only other stack that
+ * runs. Undefined when no stack explains the port.
+ */
+function stackOnPort(holder) {
+	const others = stackList().filter((stack) => stack.project_root !== appDir);
+	if (holder && !isWindows) {
+		const ps = spawnSync('ps', ['-p', String(holder.pid), '-o', 'command='], { encoding: 'utf8' });
+		const found = others.find((stack) => stack.id && ps.stdout?.includes(stack.id));
+		if (found) return found;
+	}
+	const running = others.filter((stack) => stack.owner === 'reachable');
+	return running.length === 1 ? running[0] : undefined;
+}
+
+/** Whether the folder's package.json has a `stop` script, as a kit project's root has. */
+function hasStopScript(folder) {
+	try {
+		return Boolean(JSON.parse(readFileSync(join(folder, 'package.json'), 'utf8')).scripts?.stop);
+	} catch {
+		return false;
+	}
+}
+
+/**
+ * What to say when a port of this project's stack is taken: which project
+ * holds it and the commands to paste, or what is on it. `command` is the one
+ * the person ran (`pnpm start`, `pnpm tunnel`). Nothing is stopped here.
+ */
+export function stackPortTaken(port, command) {
+	const again = `cd ${shellPath(projectRoot)} && ${command}`;
+	const holder = listener(port);
+	const stack = stackOnPort(holder);
+	if (!stack) {
+		const by = holder ? ` av ${holder.name ?? 'et program'} (prosess ${holder.pid})` : '';
+		return `Port ${port} er opptatt${by}, og ikke av databasen til et prosjekt vi finner. Stopp det, og start dette prosjektet:\n\n  ${again}`;
+	}
+	const stackDir = stack.project_root;
+	if (!existsSync(stackDir)) {
+		const stopById = `cd ${shellPath(appDir)} && SUPABASE_EXPERIMENTAL_STACK=1 pnpm exec supabase stack stop --stack-id ${stack.id.slice(0, 12)}`;
+		return `Port ${port} er opptatt av databasen til et prosjekt i en mappe som ikke finnes lenger: ${stackDir}\n\nStopp den, og start dette prosjektet:\n\n  ${stopById}\n  ${again}`;
+	}
+	// A kit project's stack lives in its app/ folder; `pnpm stop` runs from the root above it.
+	const candidates = basename(stackDir) === 'app' ? [dirname(stackDir), stackDir] : [stackDir];
+	const kitRoot = candidates.find(hasStopScript);
+	const folder = kitRoot ?? stackDir;
+	const head = `Port ${port} er opptatt av databasen til et annet prosjekt: ${folder}`;
+	if (kitRoot) {
+		return `${head}\n\nStopp den, og start dette prosjektet:\n\n  cd ${shellPath(kitRoot)} && pnpm stop\n  ${again}`;
+	}
+	return `${head}\n\nStopp databasen der med kommandoen det prosjektet har, og start dette prosjektet:\n\n  ${again}`;
+}
+
+/**
+ * Starts local Supabase unless it runs; exits with what to do if it cannot.
+ * `command` is the one the person ran, for the message when a port is taken.
+ */
+export async function ensureSupabase(command) {
 	if (supabaseRunning()) {
 		console.log('Databasen kjører allerede.');
 		return;
 	}
-	const apiPort = supabaseApiPort();
-	if (await listening(apiPort)) {
-		console.error(
-			`Port ${apiPort} er opptatt, trolig av Supabase i et annet prosjekt. Stopp den der med pnpm db:stop, og kjør kommandoen igjen.`
-		);
-		process.exit(1);
+	for (const port of supabasePorts()) {
+		if (await listening(port)) {
+			console.error(stackPortTaken(port, command));
+			process.exit(1);
+		}
 	}
 	// On a Mac with Intel the database runs in Docker, which must answer first.
 	requireDocker();

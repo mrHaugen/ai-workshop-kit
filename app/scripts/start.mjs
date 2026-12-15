@@ -16,11 +16,11 @@ if (running) {
 	process.exit(0);
 }
 if (await listening(port)) {
-	console.error(portTaken(port));
+	console.error(portTaken(port, 'pnpm start'));
 	process.exit(1);
 }
 
-await ensureSupabase();
+await ensureSupabase('pnpm start');
 
 runApp({
 	mode: 'start',

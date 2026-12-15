@@ -69,7 +69,7 @@ if (running?.mode === 'tunnel') {
 	process.exit(0);
 }
 if (!running && (await listening(port))) {
-	console.error(portTaken(port));
+	console.error(portTaken(port, prod ? 'pnpm tunnel --prod' : 'pnpm tunnel'));
 	process.exit(1);
 }
 
@@ -85,7 +85,7 @@ if (login.status !== 0 || !/Logged in as/i.test(login.stdout)) {
 }
 
 // Sign-in needs local Supabase.
-await ensureSupabase();
+await ensureSupabase(prod ? 'pnpm tunnel --prod' : 'pnpm tunnel');
 
 function devtunnel(args) {
 	return execFileSync('devtunnel', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
