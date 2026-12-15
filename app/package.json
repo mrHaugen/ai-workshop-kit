@@ -19,7 +19,8 @@
 		"db:start": "node scripts/db.mjs start",
 		"db:stop": "node scripts/db.mjs stop",
 		"db:reset": "node scripts/db.mjs reset",
-		"db:test": "node scripts/db.mjs test"
+		"db:test": "node scripts/db.mjs test",
+		"tunnel": "node scripts/tunnel.mjs"
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",
