@@ -5,9 +5,8 @@ node_modules
 .env*
 !.env.example
 
-# uxlab exports (but not the pgTAP tests)
-tests/
-!app/supabase/tests/
+# uxlab exports, at the root only
+/tests/
 
 # Dev access list (one email per line)
 app/dev-access.txt
@@ -17,3 +16,14 @@ queue/pending/*
 queue/running/*
 queue/done/*
 !queue/*/.gitkeep
+
+# Queue: drafts stay local, except the trial job
+queue/drafts/*
+!queue/drafts/.gitkeep
+!queue/drafts/00-test.md
+queue/watcher.log
+queue/.watcher.pid
+queue/STOP
+
+# The watcher's lock
+tools/locks/
