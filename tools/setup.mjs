@@ -20,7 +20,13 @@
 // 5. Prints what is missing on this machine, each with the command to fix it:
 //    Node 22.17 or newer, pnpm, devtunnel (installed and logged in) and Claude
 //    Code. A Node that is new enough but not the major in app/.node-version
-//    (the one the kit is tried on) gets one line saying so.
+//    (the one the kit is tried on) gets one line saying so. The pnpm command
+//    fits this machine's npm (npm 12 blocks pnpm's install script unless it is
+//    allowed). A pnpm that is found but fails is not called missing: another
+//    pnpm comes first on PATH, and `which -a pnpm` shows them.
+//    On a Mac with Intel the database runs in Docker (app/scripts/db.mjs), so
+//    it says so and also needs Docker installed and answering.
+//    SUPABASE_RUNTIME=docker shows that on any machine.
 // 6. Starts the app (`pnpm start`) when it can, unless told not to; asked
 //    first in a terminal.
 //
@@ -32,6 +38,13 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  DOCKER_ON_THIS_MACHINE,
+  dockerState,
+  INSTALL_DOCKER,
+  runtime,
+  START_DOCKER,
+} from "../app/scripts/db.mjs";
 import {
   askName,
   FIRST_COMMIT,
@@ -247,12 +260,44 @@ if (!nodeOk) {
   );
 }
 
-const pnpmOk = run("pnpm", ["-v"]).ok;
-if (!pnpmOk) {
+/** The command that installs pnpm with this machine's npm. */
+function installPnpm() {
   const version = JSON.parse(
     readFileSync(join(app, "package.json"), "utf8"),
   ).packageManager?.split("@")[1];
-  missing.push(["pnpm", `npm install -g pnpm${version ? `@${version}` : ""}`]);
+  const pnpm = `pnpm${version ? `@${version}` : ""}`;
+  // npm 12 blocks install scripts that are not allowed, and pnpm needs its own.
+  const npmMajor = Number(run("npm", ["--version"]).out.trim().split(".")[0]);
+  return npmMajor >= 12
+    ? `npm install -g --allow-scripts=pnpm ${pnpm}`
+    : `npm install -g ${pnpm}`;
+}
+
+const pnpm = run("pnpm", ["-v"]);
+const pnpmOk = pnpm.ok;
+if (pnpm.missing) {
+  missing.push(["pnpm", installPnpm()]);
+} else if (!pnpmOk) {
+  const said =
+    `${pnpm.err}\n${pnpm.out}`
+      .split("\n")
+      .map((line) => line.trim())
+      .find(Boolean) ?? "ingen melding";
+  missing.push([
+    `pnpm finnes, men feiler: «${said}»\n  En annen pnpm på maskinen kommer først. Se hvilke som finnes, og hvilken som kommer først:`,
+    "which -a pnpm",
+  ]);
+}
+
+// On a Mac with Intel, Supabase has no native build, so the database runs in Docker.
+let dockerOk = true;
+if (runtime() === "docker") {
+  console.log(DOCKER_ON_THIS_MACHINE);
+  const docker = dockerState();
+  dockerOk = docker === "ready";
+  if (docker === "missing") missing.push(["Docker Desktop", INSTALL_DOCKER]);
+  else if (docker === "stopped")
+    missing.push(["Docker Desktop svarer ikke", START_DOCKER]);
 }
 
 const tunnelUser = run("devtunnel", ["user", "show"]);
@@ -341,7 +386,7 @@ if (missing.length) {
 
 // 6. Start, or say how to.
 
-const canStart = installed;
+const canStart = installed && dockerOk;
 let start = canStart && !noStart;
 if (start && terminal) {
   const q = questions();
@@ -355,8 +400,9 @@ if (start && terminal) {
 
 if (start) {
   console.log("");
-  // The same as `pnpm start`. Ctrl+C reaches the app, which stops itself and
-  // says the database still runs; this waits for it.
+  // The same as `pnpm start`; app/scripts/db.mjs finds the app's own Supabase
+  // CLI by its path. Ctrl+C reaches the app, which stops itself and says the
+  // database still runs; this waits for it.
   process.on("SIGINT", () => {});
   process.on("SIGTERM", () => {});
   const child = spawn(process.execPath, [join(app, "scripts", "start.mjs")], {
