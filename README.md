@@ -7,9 +7,18 @@ Dere snakker med chatten, chatten skriver jobber i køen, og dere tester det som
 
 **Før du starter:** Maskinen trenger Node 22.17 eller nyere, pnpm, git, Claude Code og devtunnel. En Mac med Intel-prosessor trenger også Docker Desktop, og den må kjøre. Sjekk Node med `node --version`. Oppsettet i steg 2 sjekker alt dette og skriver kommandoen for det som mangler.
 
-1. Lag prosjektet, på én av de to måtene.
+1. Lag prosjektet, på én av de tre måtene.
 
-   Med git, fra mappen prosjektet skal ligge i:
+   Med npx, fra mappen prosjektet skal ligge i (svar `y` hvis npx spør om å installere):
+
+   ```
+   npx --allow-git=all github:mrHaugen/ai-workshop-kit
+   cd <navn>
+   ```
+
+   Flagget er der fordi npm 12 ikke henter fra git uten å få beskjed om det; eldre npm tar også imot flagget.
+
+   Eller med git alene, fra mappen prosjektet skal ligge i:
 
    ```
    git clone --depth 1 https://github.com/mrHaugen/ai-workshop-kit.git <navn>
@@ -37,7 +46,7 @@ Tre kommandoer, fra rotmappen:
 - `pnpm tunnel` åpner appen for en tester (se «En test»).
 - `pnpm stop` stopper alt, for eksempel ved dagens slutt. Ctrl+C stopper bare appen; databasen går videre, så neste start går fort.
 
-Koblet dere fra malen og vil ha prosjektet på GitHub senere: lag et tomt repo på GitHub, og kjør `git remote add origin https://github.com/<bruker>/<repo>.git && git push -u origin main`.
+Laget dere prosjektet med npx eller koblet klonen fra malen, og vil ha det på GitHub senere: lag et tomt repo på GitHub, og kjør `git remote add origin https://github.com/<bruker>/<repo>.git && git push -u origin main`.
 
 ## Chatten
 

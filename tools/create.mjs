@@ -1,14 +1,14 @@
 #!/usr/bin/env node
-// Makes a new project from the kit, with no repository to make first. The
-// package's bin (`workshop-kit`); the README's way in is a clone and
-// tools/setup.mjs instead, since npm 12 turns git packages off by default.
+// Makes a new project from the kit, with no repository to make first. What
+// `npx --allow-git=all github:mrHaugen/ai-workshop-kit` runs (npm 12 fetches
+// from git only with --allow-git; older npm takes the flag too):
 //
-//   node tools/create.mjs [name] [--email a@b.no] [--no-start]
+//   npx --allow-git=all github:mrHaugen/ai-workshop-kit [name] [--email a@b.no] [--no-start]
 //
 // 1. Asks for the name unless it is given; the folder is the valid form of it.
 // 2. Refuses if the folder exists and is not empty.
-// 3. Clones the kit with git (npm leaves dot files out of what a package
-//    gets, so nothing is copied from here). The url is `repository` in the root
+// 3. Clones the kit with git (npm leaves dot files out of what npx gets, so
+//    nothing is copied from here). The url is `repository` in the root
 //    package.json; KIT_TEMPLATE_URL overrides it, for testing.
 // 4. Removes `.git` and starts a new history with one commit, «Start fra
 //    ai-workshop-kit». If anything up to here fails, the folder goes too.
@@ -31,7 +31,7 @@ import {
   validName,
 } from "./kit.mjs";
 
-const EXAMPLE = "matpakke";
+const EXAMPLE = "npx --allow-git=all github:mrHaugen/ai-workshop-kit matpakke";
 const argv = process.argv.slice(2);
 const { words } = parseArgs(argv);
 
@@ -42,7 +42,7 @@ if (words.length) {
   name = validName(words.join(" "));
   if (!name) {
     console.error(
-      `Navnet «${words.join(" ")}» har ingen bokstaver eller sifre som kan brukes. Eksempel på navn: ${EXAMPLE}`,
+      `Navnet «${words.join(" ")}» har ingen bokstaver eller sifre som kan brukes. Eksempel: ${EXAMPLE}`,
     );
     process.exit(1);
   }
@@ -51,7 +51,7 @@ if (words.length) {
   name = await askName(q);
   q.close();
 } else {
-  console.error(`Mangler prosjektnavn. Gi det som argument, for eksempel ${EXAMPLE}.`);
+  console.error(`Mangler prosjektnavn. Kjør: ${EXAMPLE}`);
   process.exit(1);
 }
 
