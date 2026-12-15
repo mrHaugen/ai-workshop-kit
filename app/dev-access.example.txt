@@ -1,0 +1,3 @@
+# One email per line. # starts a comment. Copy to dev-access.txt (dev only).
+kari@example.no
+ola@example.no # a comment after the address is fine
