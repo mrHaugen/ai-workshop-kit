@@ -9,11 +9,7 @@
 	<title>{projectName}</title>
 </svelte:head>
 
-<main class="mx-auto flex min-h-screen max-w-xl flex-col justify-center gap-3 p-6">
-	<h1 class="text-3xl font-semibold">{projectName}</h1>
-	<p class="text-lg text-gray-700">Du er logget inn som {data.email}</p>
-	<!-- A full page load, never a preload: following the link signs out. -->
-	<a href="/logg-ut" data-sveltekit-reload data-sveltekit-preload-data="off" class="underline">
-		Logg ut
-	</a>
+<main class="mx-auto flex max-w-xl flex-col gap-3 p-4">
+	<h1 class="text-2xl font-bold">{projectName}</h1>
+	<p>Du er logget inn som {data.email}</p>
 </main>
