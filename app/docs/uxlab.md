@@ -14,7 +14,7 @@ Med loggingen sender appen også kontekst, som uxlab viser øverst i eksporten: 
 
 ## Før en test
 
-1. Start appen for testen: `pnpm db:start`, så `pnpm tunnel --prod`. Testpersonens e-post må stå i `dev-access.txt`. Innloggingskoden kommer i terminalen.
+1. Start appen for testen: `pnpm db:start`, så `pnpm tunnel`. Testpersonens e-post må stå i `dev-access.txt`. Innloggingskoden kommer i terminalen.
 2. Lag testen i uxlab mot tunneladressen, og kopier testlenken.
 3. **Sjekk lenken én gang**, i samme nettleser som testpersonen skal bruke. Det skal komme en liten rød prikk nederst i hjørnet. Et klikk på prikken viser «Testøkt pågår». Kommer ikke prikken, kom ikke koden fram, eller siden mangler lasteren.
 

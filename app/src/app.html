@@ -5,13 +5,13 @@
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="text-scale" content="scale" />
 		<script type="module">
-			// uxlab: klikklogg i testøkter. Gjør ingenting uten en testkode.
+			// uxlab: click log during a test. Does nothing without a test code (docs/uxlab.md).
 			const p = (s) => new URLSearchParams(s).get('testlog');
 			let code = p(location.hash.slice(1)) || p(location.search);
 			try {
 				code ||= sessionStorage.getItem('uxlab-testlog');
 			} catch {
-				// Uten lagring gjelder koden bare denne siden.
+				// Without storage the code holds for this page only.
 			}
 			if (code) {
 				// The app puts its context on the page (src/routes/+layout.svelte).

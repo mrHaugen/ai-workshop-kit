@@ -2,10 +2,10 @@
 // tunnel. The tester signs in with a code the builder reads in this terminal.
 //
 // Usage:
-//   pnpm tunnel          vite dev on 5173 through the tunnel
+//   pnpm tunnel          vite dev on 5173 through the tunnel; tests run against
+//                        this (docs/decisions.md), so no job runs during a test
 //   pnpm tunnel --prod   production build and vite preview on 4174 through the
-//                        tunnel; a test runs against this, so a job that edits
-//                        files does not change the app under the tester
+//                        tunnel
 //
 // The tunnel id is the project name from src/lib/project.ts plus `-test`
 // (DEV_TUNNEL_ID overrides it). The tunnel and its ports are created the first

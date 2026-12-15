@@ -23,7 +23,7 @@ This is a two-day workshop project. Speed and learning come first. We can move s
 - Supabase, local only, run natively without Docker: `pnpm db:start` and `pnpm db:stop`. Stop the stack you started before the job ends.
 - Everything the project owns lives in its own schema. Schema changes only as migration files in `supabase/migrations`.
 - Sign-in with a one-time code by email. Access comes from an email in the access table.
-- In dev with a local Supabase, the server log prints `email → code` for every code request, and `dev-access.txt` (one email per line) is read into the access table. Both do nothing anywhere else.
+- In dev or behind `pnpm tunnel`, and only with a local Supabase, the server log prints `email → code` for every code request, and `dev-access.txt` (one email per line) is read into the access table. Both do nothing anywhere else.
 - The browser never talks to Supabase directly; all database access goes through the server.
 - Testers reach the app through a Microsoft dev tunnel: `pnpm tunnel` for dev, `pnpm tunnel --prod` for the built version a test runs against.
 - <How it is deployed, if it is deployed during the workshop.>
@@ -39,7 +39,7 @@ Stop and ask, without building, before any change to:
 - a decision the developers have already made (see `docs/decisions.md`)
 - names the user or the developers will see: the product, routes, ports, folders
 
-A rule in this file is not fixed. If a rule costs more than it gives, say so in the report and propose the change. Do not change it yourself.
+We work by the Agile Manifesto (https://agilemanifesto.org): working software that a user has tried counts for more than documents and plans, and the simplest thing that works is the right one. A rule in this file is not fixed. If a rule costs more than it gives, say so in the report and propose the change. Do not change it yourself.
 
 ## Jobs
 
@@ -59,16 +59,17 @@ Never write "session" or «økt» alone; say job or test.
 
 ## Usability testing
 
-- Every page loads the uxlab loader from `<head>`, as described in `docs/uxlab.md`. Do not remove it.
+- Every page loads the uxlab loader from `src/app.html`, as described in `docs/uxlab.md`. Do not remove it.
 - Tests run on test data only.
 - A finding from a test is a job like any other. Fix what the finding says, not what is near it.
 
 ## Documents
 
 - `docs/decisions.md`: one line per decision, with date, time and who decided. Written in the same job as the decision is built.
+- `docs/brief.md` and `docs/sketches/`: what the product is, from the sparring. Read them when a job names them.
 - `docs/roadmap.md`: now, next and later. The chat owns it. Read the part under "now" when a job points to it, and never edit the file.
 - `docs/tests/`: one findings report per test, written by the chat. Read one only when a job names it.
-- `tests/` holds exports from uxlab and is ignored by git. Never read it.
+- `../tests/` holds exports from uxlab and is ignored by git. Never read it. Never read `../queue/` either.
 - No other running documents. No job reports in the repo; the report lives in the queue.
 - A document shows the current state only. No "last updated" history in the text; git has the history.
 - This file stays under 100 lines. When a rule is added, look for one to remove.

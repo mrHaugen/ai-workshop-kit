@@ -8,6 +8,8 @@
 		"deny": [
 			"Read(./.env*)",
 			"Read(./**/.env*)",
+			"Read(../queue/**)",
+			"Read(../tests/**)",
 			"Bash(git push)",
 			"Bash(git push:*)",
 			"Bash(git push *)",
