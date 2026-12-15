@@ -1,18 +1,18 @@
 {
 	"name": "workshop-kit",
 	"private": true,
-	"description": "Runs the app's scripts from the root, so nobody needs cd app. Setup: node tools/setup.mjs <name>.",
+	"description": "Runs the app's scripts from the root, so nobody needs cd app. Setup: node tools/setup.mjs.",
 	"scripts": {
-		"start": "pnpm --dir app start",
+		"start": "node tools/installed.mjs && pnpm --dir app start",
 		"stop": "pnpm --dir app stop",
-		"dev": "pnpm --dir app dev",
-		"check": "pnpm --dir app check",
+		"dev": "node tools/installed.mjs && pnpm --dir app dev",
+		"check": "node tools/installed.mjs && pnpm --dir app check",
 		"build": "pnpm --dir app build",
 		"db:start": "pnpm --dir app db:start",
 		"db:stop": "pnpm --dir app db:stop",
 		"db:reset": "pnpm --dir app db:reset",
 		"db:test": "pnpm --dir app db:test",
-		"tunnel": "pnpm --dir app tunnel",
+		"tunnel": "node tools/installed.mjs && pnpm --dir app tunnel",
 		"queue": "./tools/watcher.sh"
 	},
 	"packageManager": "pnpm@12.18.0"

@@ -50,6 +50,9 @@ MODE="${MODE:-auto}"
 
 [ -n "$REPO" ] && [ -d "$REPO" ] || { say "Cannot find the repo $repo from queue.conf. Exiting."; exit 1; }
 
+# A job in a repo with nothing installed fails on its first check or start.
+[ -d "$REPO/node_modules" ] || { echo "Avhengighetene er ikke installert. Kjør: node tools/setup.mjs <navn>"; exit 1; }
+
 mkdir -p "$QUEUE/pending" "$QUEUE/running" "$QUEUE/done" "$QUEUE/drafts" "$SHARED/locks"
 
 # Only one watcher per queue.

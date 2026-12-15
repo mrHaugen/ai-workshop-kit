@@ -182,12 +182,19 @@ export async function ensureSupabase() {
 		);
 		process.exit(1);
 	}
-	console.log('Starter databasen. Det tar litt tid første gang.');
+	// The CLI's own output (its tables, the local keys, its "new version"
+	// notice) is shown only when the start fails. `pnpm db:start` shows all of it.
+	console.log('Starter databasen …');
 	const start = spawnSync(process.execPath, [join(appDir, 'scripts', 'db.mjs'), 'start'], {
-		stdio: 'inherit',
-		cwd: appDir
+		stdio: ['ignore', 'pipe', 'pipe'],
+		cwd: appDir,
+		encoding: 'utf8',
+		maxBuffer: 64 * 1024 * 1024
 	});
 	if (start.status !== 0) {
+		process.stdout.write(start.stdout ?? '');
+		process.stderr.write(start.stderr ?? '');
+		if (start.error) console.error(start.error.message);
 		console.error('Databasen startet ikke. Se feilen over.');
 		process.exit(start.status ?? 1);
 	}
@@ -196,11 +203,17 @@ export async function ensureSupabase() {
 /** Stops this project's local Supabase if it runs. True when it ran. */
 export function stopSupabase() {
 	if (!supabaseRunning()) return false;
-	// The CLI's own report is JSON; its errors still show.
-	spawnSync(process.execPath, [join(appDir, 'scripts', 'db.mjs'), 'stop'], {
-		stdio: ['ignore', 'ignore', 'inherit'],
-		cwd: appDir
+	// The CLI's own output (and its "new version" notice) shows only when the stop fails.
+	const stop = spawnSync(process.execPath, [join(appDir, 'scripts', 'db.mjs'), 'stop'], {
+		stdio: ['ignore', 'pipe', 'pipe'],
+		cwd: appDir,
+		encoding: 'utf8'
 	});
+	if (stop.status !== 0) {
+		process.stdout.write(stop.stdout ?? '');
+		process.stderr.write(stop.stderr ?? '');
+		console.error('Databasen stoppet ikke. Se feilen over.');
+	}
 	return true;
 }
 
