@@ -22,16 +22,15 @@ cat app/.node-version
    git commit -am "Navngi prosjektet"
    ```
 
-3. Legg inn din egen e-post, start databasen og appen:
+3. Legg inn din egen e-post, og start alt med én kommando. Den starter databasen hvis den ikke kjører, og så appen:
 
    ```
    echo "din@epost.no" >> app/dev-access.txt
-   pnpm db:start
-   pnpm dev
+   pnpm start
    ```
 
-4. Åpne http://localhost:5173, skriv e-posten din, og hent koden i terminalen der `pnpm dev` kjører.
-5. Stopp appen med Ctrl+C. Databasen går til dere stopper den med `pnpm db:stop`, for eksempel ved dagens slutt.
+4. Åpne http://localhost:5173, skriv e-posten din, og hent koden i terminalen der `pnpm start` kjører.
+5. Ctrl+C stopper appen. Databasen går videre, så neste start går fort. `pnpm stop` stopper alt, for eksempel ved dagens slutt.
 
 ## Chatten
 
@@ -69,7 +68,7 @@ Første jobb er en klikkbar prototype med funnet data, og første test er av den
 ## En test
 
 1. Chatten hjelper dere med oppgavene og testerbrevet. Testerens e-post står i `app/dev-access.txt`.
-2. Køen er tom, og `pnpm dev` er stoppet (tunnelen starter sin egen app på samme port). Kjør `pnpm db:start` og `pnpm tunnel`, og lag testen i uxlab med adressen i rammen. Første gang testeren åpner tunneladressen, viser Microsoft en advarselsside; trykk «Continue». Koden testeren ber om, står i terminalen der `pnpm tunnel` kjører. Stopp tunnelen med Ctrl+C etter testen.
+2. Køen er tom. Kjør `pnpm tunnel`, og lag testen i uxlab med adressen i rammen. Den starter databasen hvis den ikke kjører, og tar over appen hvis `pnpm start` kjører. Bruk tunneladressen selv også mens den kjører. Første gang testeren åpner tunneladressen, viser Microsoft en advarselsside; trykk «Continue». Koden testeren ber om, står i terminalen der `pnpm tunnel` kjører. Stopp tunnelen med Ctrl+C etter testen, eller alt med `pnpm stop`.
 3. Én leder testen. De andre observerer i stillhet, etter `playbook/observator.md`.
 4. Testen tar under 20 minutter. Etterpå skriver alle sine tre alvorligste problemer før noen snakker.
 5. Last ned eksporten fra uxlab til `tests/`. Chatten skriver funnene til `app/docs/tests/`.

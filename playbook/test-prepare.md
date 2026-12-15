@@ -12,7 +12,7 @@ We follow Steve Krug: test early, with few people, keep it short, and fix the mo
 
 ## The checklist for the builders
 
-- `pnpm db:start`, then `pnpm tunnel`.
+- `pnpm tunnel`. It starts the database if needed and takes over from `pnpm start`. Use the tunnel address yourselves too while it runs.
 - The queue is empty until the test is over.
 - Make the test in uxlab, with your prefix in the name, the tunnel address as the address, and the tasks typed in.
 - Open the test link yourself once. The red dot must show in the corner.
