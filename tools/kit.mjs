@@ -1,5 +1,5 @@
 // What tools/setup.mjs and tools/create.mjs share. Node's own modules only:
-// create.mjs runs from npx, before anything is installed.
+// create.mjs runs as the package's bin, before anything is installed.
 
 import { spawnSync } from "node:child_process";
 import { readFileSync, rmSync } from "node:fs";
