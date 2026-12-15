@@ -14,8 +14,9 @@ We follow Steve Krug: test early, with few people, keep it short, and fix the mo
 
 - `pnpm db:start`, then `pnpm tunnel`.
 - The queue is empty until the test is over.
-- Make the test in uxlab, in the organisation `voxt`, with your prefix in the name, the tunnel address as the address, and the tasks typed in.
+- Make the test in uxlab, with your prefix in the name, the tunnel address as the address, and the tasks typed in.
 - Open the test link yourself once. The red dot must show in the corner.
+- Tell the tester: the first time the tunnel address opens, Microsoft shows a warning page. Press «Continue».
 - One of you leads the test. The other is a silent observer.
 - The code for the tester's sign-in shows in the terminal where the tunnel runs.
 - Test data only.

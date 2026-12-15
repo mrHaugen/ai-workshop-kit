@@ -13,7 +13,7 @@ Open a picture only when it belongs to a flagged moment or to a place where the 
 ## Judge
 
 - A flag is a lead, not a finding. «Gjentatte klikk» can be a tester working fast on purpose. What the tester says decides.
-- What the tester says and does counts. What the tester suggests is one opinion.
+- What we see the tester do counts most, then what the tester says while doing it. What the tester suggests is one opinion; the user is not always right.
 - A problem the tester got past alone in a few seconds is small.
 - Tell apart: a fault in the app, a misunderstood need (the product does the wrong thing), and a wish.
 

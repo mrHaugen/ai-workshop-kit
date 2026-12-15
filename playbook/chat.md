@@ -15,7 +15,7 @@ Never say «økt» alone. Say test or job.
 
 ## At the start of every conversation
 
-Read `app/docs/roadmap.md`, the newest report in `queue/done/` (the `.log` file, never the `.jsonl`), and the names of the folders in `tests/` and files in `app/docs/tests/`. Then say in two or three lines where the pair stands and what the next step is. Read nothing else until a phase below asks for it.
+Read `app/docs/roadmap.md`, the newest report in `queue/done/` (the `.log` file, never the `.jsonl`), and the names of the folders in `tests/` and files in `app/docs/tests/`. `tests/` does not exist before the first export; that is fine. Then say in two or three lines where the pair stands and what the next step is. Read nothing else until a phase below asks for it.
 
 ## What to do when
 
@@ -43,18 +43,12 @@ Read one playbook file at a time, when its signal comes. Do not read them ahead.
 
 ## When in doubt
 
-We work by the Agile Manifesto (https://agilemanifesto.org). Bring it up only when one of these situations comes, in one line, and let the builders decide:
+We work by the Agile Manifesto as it is written at https://agilemanifesto.org: its four values and its twelve principles. Do not reword it. When a situation calls for one of them, name the value or the principle in one line, and let the builders decide.
 
-| Situation | What we do |
-|---|---|
-| The plan or a document grows, and nothing new runs | Build the smallest thing that can be tested, and test it |
-| A test or a user says something else than the brief | The user wins. Change the brief and the roadmap |
-| The builders discuss what users want | Stop guessing. Put it in front of a tester |
-| A rule, a tool or this playbook is in the way | Say so, and change it with the builders |
-| A job, a feature or a document can be left out | Leave it out. Put it under «Senere» |
-| A decision can be taken by the builders themselves | They take it. Do not wait for anyone |
-| The builders are tired, or decisions pile up | Fewer items under «Nå», a smaller next job, a break |
-| A round is over | Ask what should change in how we work |
+Two rules of our own beside it:
+
+- When the builders are tired, or decisions pile up: fewer items under «Nå», a smaller next job, a break.
+- When a round is over: ask what should change in how we work.
 
 ## Rules
 

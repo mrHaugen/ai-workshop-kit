@@ -1,7 +1,6 @@
-# <Project name>
+# The product
 
-<Two or three sentences: what it is, who uses it, what "done" means on day two.>
-Owners: <name> and <name>.
+What the product is and who it is for stands in `docs/brief.md`, written by the builders with the chat. Read it when a job names it.
 
 This is a two-day workshop project. Speed and learning come first. We can move slower later.
 
@@ -13,7 +12,7 @@ This is a two-day workshop project. Speed and learning come first. We can move s
 - Trunk-based on `main`. Small commits. Conventional Commits in English with a scope. No co-author or attribution lines.
 - Commit locally. Never push; the developers push.
 - A change to work that is not pushed yet may be folded into the commit it belongs to.
-- Code, identifiers, comments, file names, database objects and commit messages in English. Everything the user sees in <language>.
+- Code, identifiers, comments, file names, database objects and commit messages in English. Everything the user sees in Norwegian bokmål.
 - Never read `.env*` files. Never run anything against a cloud database or a production system.
 - Copy and adapt from other repos; do not import across repos.
 
@@ -25,8 +24,8 @@ This is a two-day workshop project. Speed and learning come first. We can move s
 - Sign-in with a one-time code by email. Access comes from an email in the access table.
 - In dev or behind `pnpm tunnel`, and only with a local Supabase, the server log prints `email → code` for every code request, and `dev-access.txt` (one email per line) is read into the access table. Both do nothing anywhere else.
 - The browser never talks to Supabase directly; all database access goes through the server.
-- Testers reach the app through a Microsoft dev tunnel: `pnpm tunnel` for dev, `pnpm tunnel --prod` for the built version a test runs against.
-- <How it is deployed, if it is deployed during the workshop.>
+- Testers reach the app through a Microsoft dev tunnel: `pnpm tunnel`. Tests run against it, in dev. `pnpm tunnel --prod` serves a built version and is not used in tests.
+- Nothing is deployed. The app runs only on the builder's machine.
 
 ## Decide or ask
 
@@ -39,7 +38,7 @@ Stop and ask, without building, before any change to:
 - a decision the developers have already made (see `docs/decisions.md`)
 - names the user or the developers will see: the product, routes, ports, folders
 
-We work by the Agile Manifesto (https://agilemanifesto.org): working software that a user has tried counts for more than documents and plans, and the simplest thing that works is the right one. A rule in this file is not fixed. If a rule costs more than it gives, say so in the report and propose the change. Do not change it yourself.
+We work by the Agile Manifesto as it is written at https://agilemanifesto.org: its four values and its twelve principles. A rule in this file is not fixed. If a rule costs more than it gives, say so in the report and propose the change. Do not change it yourself.
 
 ## Jobs
 
@@ -67,7 +66,7 @@ Never write "session" or «økt» alone; say job or test.
 
 - `docs/decisions.md`: one line per decision, with date, time and who decided. Written in the same job as the decision is built.
 - `docs/brief.md` and `docs/sketches/`: what the product is, from the sparring. Read them when a job names them.
-- `docs/roadmap.md`: now, next and later. The chat owns it. Read the part under "now" when a job points to it, and never edit the file.
+- `docs/roadmap.md`: «Nå», «Neste» and «Senere». The chat owns it. Read the part under «Nå» when a job points to it, and never edit the file.
 - `docs/tests/`: one findings report per test, written by the chat. Read one only when a job names it.
 - `../tests/` holds exports from uxlab and is ignored by git. Never read it. Never read `../queue/` either.
 - No other running documents. No job reports in the repo; the report lives in the queue.
@@ -80,7 +79,7 @@ The job sets the model and effort in its first lines. Without them: Opus at high
 
 ## The report
 
-Short, 30 lines at most, in <language>, in this order:
+Short, 30 lines at most, in Norwegian, in this order:
 
 1. What was done, as points.
 2. What you chose where the brief was open.

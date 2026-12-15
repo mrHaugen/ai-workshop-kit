@@ -22,4 +22,6 @@ If the builders say «bygg» before this, say which of the four is missing, in o
 
 ## Then
 
-Write the four points to `app/docs/brief.md`, one short page, and the sketches to `app/docs/sketches/`. Put the first round under «Nå» in the roadmap, with a yes. Then read `playbook/build.md`.
+Write the four points to `app/docs/brief.md`, one short page, and the sketches to `app/docs/sketches/`. Put the first round under «Nå» in the roadmap, with a yes.
+
+The first job is always a clickable prototype in the app, and the first test is of that prototype. Read `playbook/build.md`, «The clickable prototype».
