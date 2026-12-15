@@ -9,6 +9,9 @@ node_modules
 /.svelte-kit
 /build
 
+# What pnpm start and pnpm tunnel run (scripts/run.mjs)
+/.run
+
 # OS
 .DS_Store
 Thumbs.db

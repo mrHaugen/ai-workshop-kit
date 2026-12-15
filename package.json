@@ -3,6 +3,8 @@
 	"private": true,
 	"description": "Runs the app's scripts from the root, so nobody needs cd app. Setup: node tools/setup.mjs <name>.",
 	"scripts": {
+		"start": "pnpm --dir app start",
+		"stop": "pnpm --dir app stop",
 		"dev": "pnpm --dir app dev",
 		"check": "pnpm --dir app check",
 		"build": "pnpm --dir app build",

@@ -7,6 +7,11 @@
 //   pnpm tunnel --prod   production build and vite preview on 4174 through the
 //                        tunnel
 //
+// Local Supabase is started if it does not run. If `pnpm start` runs the app,
+// this stops that app and starts it again through the tunnel. Ctrl+C stops the
+// app and the host and leaves the database; `pnpm stop` stops everything (see
+// scripts/run.mjs for how it knows what runs).
+//
 // The tunnel id is the project name from src/lib/project.ts plus `-test`
 // (DEV_TUNNEL_ID overrides it). The tunnel and its ports are created the first
 // time and reused, so the address stays the same. The tunnel allows anonymous
@@ -17,7 +22,18 @@
 
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { connect } from 'node:net';
+import { join } from 'node:path';
+import {
+	appDir,
+	boxLines,
+	ensureSupabase,
+	listening,
+	liveRun,
+	portTaken,
+	runApp,
+	stopRun,
+	vitePath
+} from './run.mjs';
 
 const prod = process.argv.includes('--prod');
 const port = prod ? 4174 : 5173;
@@ -25,7 +41,7 @@ const port = prod ? 4174 : 5173;
 /** The project name made safe for a tunnel id (lowercase letters, digits, hyphens). */
 function tunnelId() {
 	if (process.env.DEV_TUNNEL_ID) return process.env.DEV_TUNNEL_ID;
-	const source = readFileSync('src/lib/project.ts', 'utf8');
+	const source = readFileSync(join(appDir, 'src', 'lib', 'project.ts'), 'utf8');
 	const name = source.match(/projectName\s*=\s*['"`]([^'"`]+)['"`]/)?.[1] ?? 'app';
 	const safe = name
 		.toLowerCase()
@@ -42,40 +58,18 @@ function tunnelId() {
 
 const id = tunnelId();
 
-// Local Supabase must run: sign-in needs it. Its status has the API address
-// only while it runs. The status holds the local keys, so nothing is printed.
-const status = spawnSync('supabase', ['status', '--output-format', 'json'], {
-	encoding: 'utf8',
-	env: { ...process.env, SUPABASE_EXPERIMENTAL_STACK: '1' }
-});
-let running = false;
-try {
-	running = Boolean(JSON.parse(status.stdout).env?.API_URL);
-} catch {
-	running = false;
-}
-if (!running) {
-	console.error('Local Supabase is not running. Start it with: pnpm db:start');
-	process.exit(1);
-}
-
-// The app here takes the port itself. Something already on it (usually `pnpm
-// dev` in another terminal) would make vite stop after the address is printed.
-/** Whether something accepts connections on the port, on IPv4 or IPv6 localhost. */
-function listening(host) {
-	return new Promise((resolve) => {
-		const socket = connect({ host, port });
-		socket.once('connect', () => {
-			socket.destroy();
-			resolve(true);
-		});
-		socket.once('error', () => resolve(false));
-	});
-}
-if ((await listening('127.0.0.1')) || (await listening('::1'))) {
-	console.error(
-		`Something already runs on port ${port}, most likely \`pnpm dev\`. Stop it with Ctrl+C in its terminal, then run this again.`
+// What runs on the port decides the rest: a tunnel already, `pnpm start` (taken
+// over below, once everything else is ready), or something this repo did not
+// start (refused, and nothing is started).
+const running = liveRun(port);
+if (running?.mode === 'tunnel') {
+	console.log(
+		`Tunnelen kjører allerede på ${running.address ?? 'tunneladressen'}. Stopp alt med: pnpm stop`
 	);
+	process.exit(0);
+}
+if (!running && (await listening(port))) {
+	console.error(portTaken(port));
 	process.exit(1);
 }
 
@@ -89,6 +83,9 @@ if (login.status !== 0 || !/Logged in as/i.test(login.stdout)) {
 	console.error('devtunnel is not logged in. Log in once with: devtunnel user login -g');
 	process.exit(1);
 }
+
+// Sign-in needs local Supabase.
+await ensureSupabase();
 
 function devtunnel(args) {
 	return execFileSync('devtunnel', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
@@ -126,6 +123,18 @@ devtunnel(
 		: ['port', 'create', id, '-p', String(port), '--protocol', 'http', ...headers]
 );
 
+if (running) {
+	await stopRun(running);
+	for (let waited = 0; waited < 10_000 && (await listening(port)); waited += 200) {
+		await new Promise((resolve) => setTimeout(resolve, 200));
+	}
+	if (await listening(port)) {
+		console.error(`Fikk ikke stoppet appen fra pnpm start; port ${port} er fortsatt i bruk.`);
+		process.exit(1);
+	}
+	console.log('Appen fra pnpm start er stoppet, og starter nå gjennom tunnelen.');
+}
+
 // The port's address is known only once the tunnel is hosted, so the host
 // starts first and the app when the host has printed the address.
 const host = spawn('devtunnel', ['host', id], { stdio: ['ignore', 'pipe', 'inherit'] });
@@ -144,36 +153,29 @@ host.stdout.resume();
 const env = { ...process.env, DEV_TUNNEL_ORIGIN: origin };
 
 if (prod) {
-	const build = spawnSync('vite', ['build'], { stdio: 'inherit', env });
+	const build = spawnSync(process.execPath, [vitePath, 'build'], {
+		stdio: 'inherit',
+		cwd: appDir,
+		env
+	});
 	if (build.status !== 0) {
 		host.kill('SIGTERM');
 		process.exit(build.status ?? 1);
 	}
 }
 
-const app = spawn('vite', [prod ? 'preview' : 'dev', '--port', String(port), '--strictPort'], {
-	stdio: 'inherit',
-	env
+const extra = [
+	'Testerens e-post må stå i app/dev-access.txt.',
+	'Bruk tunneladressen selv også mens den kjører.'
+];
+if (prod) extra.push('', 'Kjør pnpm build før pnpm preview på localhost igjen.');
+
+runApp({
+	mode: 'tunnel',
+	port,
+	command: prod ? 'preview' : 'dev',
+	address: origin,
+	env,
+	host,
+	lines: boxLines(origin, extra)
 });
-
-const line = '─'.repeat(origin.length + 4);
-console.log(`
-┌${line}┐
-│  ${origin}  │
-└${line}┘
-
-${prod ? 'Production build' : 'Dev server'} through the tunnel ${id}.
-Anyone with the address reaches the app.
-Sign-in codes appear in this terminal.
-The tester's email must be in dev-access.txt (one address per line).
-${prod ? '\nThis build declares the tunnel as its origin. Run `pnpm build` before using\n`pnpm preview` on localhost again.\n' : ''}Stop with Ctrl+C.
-`);
-
-function stop() {
-	app.kill('SIGTERM');
-	host.kill('SIGTERM');
-}
-process.on('SIGINT', stop);
-process.on('SIGTERM', stop);
-app.on('exit', () => host.kill('SIGTERM'));
-host.on('exit', () => app.kill('SIGTERM'));
