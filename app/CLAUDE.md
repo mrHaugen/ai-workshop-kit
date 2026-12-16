@@ -19,6 +19,7 @@ This is a two-day workshop project. Speed and learning come first. We can move s
 ## Stack
 
 - SvelteKit (Svelte 5, runes), TypeScript, Tailwind CSS, pnpm. Node 22.17 or newer; the kit is tried on the version in `.node-version`.
+- Icons come from `@lucide/svelte` only, one import per icon: `import CircleAlert from '@lucide/svelte/icons/circle-alert';`. No other icon package and no hand-drawn SVG icons.
 - Supabase, local only, run natively, or in Docker on a Mac with Intel (`scripts/db.mjs` picks): `pnpm db:start` and `pnpm db:stop`. Stop the stack you started before the job ends.
 - Everything the project owns lives in its own schema. Schema changes only as migration files in `supabase/migrations`.
 - Sign-in with a one-time code by email. Access comes from an email in the access table.
