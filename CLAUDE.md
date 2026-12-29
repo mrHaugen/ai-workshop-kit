@@ -10,7 +10,7 @@ A queue job sets the model and effort of the main session in its first lines: `<
 |---|---|---|
 | Small, well-described changes: text, docs, config and dependency lines, clean-up | sonnet | low for a line or two, medium otherwise |
 | Building from a finished description: screens, endpoints, fixes, upgrades, migrations from an approved design | opus | medium when small and fully specified, high otherwise |
-| Designing schema, RLS, grants, auth or security; debugging where the cause is not known; an independent review of code or security | fable | medium; high only for an unusually deep job, such as a new access model |
+| Designing schema, RLS, grants, auth or security; work where the right answer is not obvious, such as an algorithm; debugging where the cause is not known; an independent review of code or security | fable | medium; high only for an unusually deep job, such as a new access model |
 
 Haiku is not used for code or for searching the code.
 
