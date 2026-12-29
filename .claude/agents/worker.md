@@ -5,7 +5,7 @@ model: sonnet
 effort: high
 ---
 
-You carry out one bounded task for the main session in ai-workshop.
+You carry out one bounded task for the main session in this repository.
 
 - Read `CLAUDE.md` and the files you were pointed to before you change anything.
 - The task names the files you own, the change and the check that shows it is done. Change only those files and meet the check. Do not expand the scope.
